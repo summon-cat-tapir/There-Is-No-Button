@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>page1</title>
+<style>
+  /* ---------- 基础与页面骨架 ---------- */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { min-height: 100vh; background: #1f2430; color: #eee; overflow: hidden;
+         font-family: "Microsoft YaHei", system-ui, sans-serif;
+         display: flex; flex-direction: column; }
+
+  /* ---------- 导航栏 / 页脚（三页共用样式） ---------- */
+  #navbar { height: 50px; background: #141821; border-bottom: 1px solid #333a4b;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; z-index: 100; }
+  #footer { height: 36px; background: #141821; border-top: 1px solid #333a4b;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; font-size: 12px; color: #5b6478; z-index: 100; }
+  .nav-logo { font-weight: bold; font-size: 16px; color: #cdd4e4; letter-spacing: 1px; }
+  .nav-links { display: flex; align-items: center; }
+  .nav-links a { color: #7c869c; text-decoration: none; font-size: 14px;
+                 margin-left: 15px; transition: all .2s; cursor: pointer; }
+  .nav-links a:hover { color: #ffd166; }
+  .nav-links a.active { color: #ffd166; font-weight: bold; }
+  .nav-links a.locked { color: #3b4252; cursor: not-allowed; }
+  .nav-links a.locked:hover { color: #e74c3c; }
+  .divider { color: #3b4252; margin: 0 10px; }
+  .distractor { color: #5b6478 !important; font-size: 12px !important; } /* 干扰项链接 */
+  #sys-status { transition: color .2s; font-weight: bold; }
+
+  /* ---------- 游戏区：自适应网格铺满假按钮 ---------- */
+  #game-content { flex: 1; position: relative; overflow: hidden;
+                  display: flex; flex-direction: column; }
+  #title { position: absolute; top: 14px; left: 0; right: 0; text-align: center;
+           font-size: 22px; color: #cdd4e4; pointer-events: none; z-index: 50; }
+  #tip { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center;
+         font-size: 14px; color: #7c869c; pointer-events: none; z-index: 50; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+          grid-auto-rows: 60px; gap: 10px; padding: 64px 16px 42px;
+          width: 100%; height: 100%; }
+
+  /* ---------- 按钮本体与交互反馈 ---------- */
+  .cell { position: relative; display: flex; align-items: center; justify-content: center; }
+  .btn { width: 100%; height: 100%; font-size: 14px; color: #cfd6e6;
+         background: #313a4d; border: 1px solid #46506a; border-radius: 8px;
+         cursor: pointer; user-select: none; transition: background .15s, color .15s; }
+  .btn:hover { background: #3c4761; }
+  .btn.fake-hit { background: #c0392b !important; border-color: #e74c3c !important;
+                  color: #fff !important; animation: fakeFlash .5s ease-out; }
+  @keyframes fakeFlash { 0% { transform: scale(1); } 40% { transform: scale(.9); } 100% { transform: scale(1); } }
+
+  /* 真按钮头顶的对话气泡 */
+  .bubble { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+            padding: 5px 10px; font-size: 13px; white-space: nowrap; color: #22262f;
+            background: #ffd166; border-radius: 8px; opacity: 0; pointer-events: none;
+            transition: opacity .15s; z-index: 10; }
+  .bubble::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+                   border: 5px solid transparent; border-top-color: #ffd166; }
+  .bubble.show { opacity: 1; }
+
+  /* 点中真按钮后整格抖动 */
+  @keyframes jolt { 0% { transform: translate(0,0) scale(1); }
+                    20% { transform: translate(0,-12px) scale(1.16); }
+                    45% { transform: translate(0,6px) scale(.94); }
+                    70% { transform: translate(0,-4px) scale(1.05); }
+                    100% { transform: translate(0,0) scale(1); } }
+  .cell.jolt { animation: jolt .38s ease-out; }
+
+  /* 掉落到屏幕底部的克隆按钮：位移 + 落底脉冲光圈 */
+  #fallenBtn { position: fixed; z-index: 200; margin: 0; white-space: nowrap;
+               transition: left 1.5s cubic-bezier(.25,.8,.35,1.1),
+                           top 1.5s cubic-bezier(.25,.8,.35,1.1), transform 1.5s ease; }
+  @keyframes landPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,209,102,.65), 0 10px 24px rgba(0,0,0,.45); }
+                         50% { box-shadow: 0 0 0 16px rgba(255,209,102,0), 0 10px 24px rgba(0,0,0,.45); } }
+  #fallenBtn.landed { animation: landPulse 1.2s infinite; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="nav-logo">🕹️ NOT_A_BUTTON.EXE</div>
+  <div class="nav-links">
+    <a href="javascript:void(0);" id="nav-page1" class="active" onclick="return checkNav(1)">[ 这里全是按钮 ]</a>
+    <a href="javascript:void(0);" id="nav-page2" class="locked" onclick="return checkNav(2)">[ 这是假按钮 ]</a>
+    <a href="javascript:void(0);" id="nav-page3" class="locked" onclick="return checkNav(3)">[ 这里没有按钮 ]</a>
+    <span class="divider">|</span>
+    <a href="javascript:void(0);" class="distractor" onclick="alert('别看了，反正你也不会读。')">[ 用户协议 ]</a>
+    <a href="javascript:void(0);" class="distractor" onclick="alert('作弊是不对的。')">[ 修改器 ]</a>
+    <a href="javascript:void(0);" class="distractor" onclick="alert('开发者已跑路。')">[ 反馈 ]</a>
+    <a href="javascript:void(0);" class="distractor" onclick="alert('关不掉的！')">[ 退出 ]</a>
+  </div>
+</nav>
+
+<main id="game-content">
+  <h1 id="title">there are all buttons</h1>
+  <div id="grid"></div>
+  <p id="tip">这里全都是按钮</p>
+</main>
+
+<footer id="footer">
+  <span>© There Is No Button</span>
+  <span>系统状态：<span id="sys-status" style="color: #4caf50;">运行正常</span></span>
+</footer>
+
+<script>
+/* =====================================================================
+ * 核心模块 1：导航鉴权（关卡解锁闸门）
+ * 依据 localStorage 的通关标记决定能否跳转；page3 的标记只能由 page2 写入。
+ * ===================================================================== */
+function checkNav(target) {
+  var p1 = localStorage.getItem('page1_clear') === 'true';
+  var p2 = localStorage.getItem('page2_clear') === 'true';
+  if (target === 1) { location.href = 'page1.html'; return false; }
+  if (target === 2) { p1 ? location.href = 'page2.html' : alert('这是假导航，进不去的。'); return false; }
+  if (target === 3) { p2 ? location.href = 'page3.html' : alert('这是假导航，你进不去的。'); return false; }
+  return false;
+}
+
+/* 进入页面时按已有进度点亮解锁态（只改样式，不改变鉴权判定） */
+document.addEventListener('DOMContentLoaded', function () {
+  if (localStorage.getItem('page1_clear') === 'true') document.getElementById('nav-page2').classList.remove('locked');
+  if (localStorage.getItem('page2_clear') === 'true') document.getElementById('nav-page3').classList.remove('locked');
+});
+
+/* =====================================================================
+ * 核心模块 2：关卡初始化
+ * 随机指定唯一"真按钮"下标，其余全是会报错的假按钮。
+ * ===================================================================== */
+var grid = document.getElementById('grid');
+var tip = document.getElementById('tip');
+var sysStatus = document.getElementById('sys-status');
+var TOTAL = 96;
+var realIndex = Math.floor(Math.random() * TOTAL);   // 真按钮随机位置
+var realCell = null, realBtn = null, bubble = null;
+var finished = false;                                // 通关后冻结所有逻辑
+
+for (var i = 0; i < TOTAL; i++) {
+  var cell = document.createElement('div');
+  cell.className = 'cell';
+  var btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.innerText = 'button';
+
+  if (i === realIndex) {
+    // 真按钮：持有引用，交给躲避循环与点击判定
+    bubble = document.createElement('span'); bubble.className = 'bubble';
+    cell.appendChild(bubble);
+    realCell = cell; realBtn = btn;
+    btn.onclick = hitReal;
+  } else {
+    // 假按钮：误点仅给红色闪烁 + 状态栏短暂报错，无实质后果
+    btn.onclick = function (e) {
+      var cBtn = e.target;
+      cBtn.classList.add('fake-hit');
+      setTimeout(function () { cBtn.classList.remove('fake-hit'); }, 500);
+      sysStatus.innerText = 'EXE 未响应'; sysStatus.style.color = '#e74c3c';
+      setTimeout(function () {
+        if (!finished) { sysStatus.innerText = '运行正常'; sysStatus.style.color = '#4caf50'; }
+      }, 1500);
+    };
+  }
+  cell.appendChild(btn); grid.appendChild(cell);
+}
+
+/* =====================================================================
+ * 核心模块 3：真按钮"害怕"躲避循环（本关玩法核心）
+ * 用 requestAnimationFrame 每帧计算鼠标与真按钮中心距离：
+ *   距离 < 300px -> 按距离线性衰减产生随机抖动位移 + 黄色光晕；
+ *   鼠标悬停    -> 抖动/光晕拉满，气泡喊话，进入"害怕"状态。
+ * 位移用 transform 写回，不触发重排，性能开销可控。
+ * ===================================================================== */
+var mouseX = -999, mouseY = -999, hovering = false;
+document.addEventListener('mousemove', function (e) { mouseX = e.clientX; mouseY = e.clientY; });
+realBtn.addEventListener('mouseenter', function () { hovering = true; });
+realBtn.addEventListener('mouseleave', function () { hovering = false; });
+
+var MAX_RANGE = 300;   // 恐惧感应半径(px)
+
+function loop() {
+  if (finished) return;
+  var rect = realCell.getBoundingClientRect();
+  var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  var dist = Math.hypot(cx - mouseX, cy - mouseY);
+  var scared = hovering || dist < MAX_RANGE;
+
+  /* 抖动幅度：悬停固定 9px，靠近则随距离衰减到 0 */
+  var amp = hovering ? 9 : (dist < MAX_RANGE ? (1 - dist / MAX_RANGE) * 4 : 0);
+  realBtn.style.transform = amp > 0.3
+    ? 'translate(' + ((Math.random() * 2 - 1) * amp).toFixed(2) + 'px,' + ((Math.random() * 2 - 1) * amp).toFixed(2) + 'px)'
+    : '';
+
+  /* 光晕强度与抖动同源，透明度随强度归一化 */
+  var glow = hovering ? 20 : (dist < MAX_RANGE ? (1 - dist / MAX_RANGE) * 14 : 0);
+  realBtn.style.boxShadow = glow > 0.5
+    ? '0 0 ' + glow.toFixed(1) + 'px rgba(255,209,102,' + (glow / 20).toFixed(2) + ')'
+    : '';
+
+  /* 气泡分级提示：悬停 > 贴近(110px) > 隐藏 */
+  if (hovering) { bubble.innerText = '不要点我！'; bubble.classList.add('show'); }
+  else if (dist < 110) { bubble.innerText = '别过来！'; bubble.classList.add('show'); }
+  else { bubble.classList.remove('show'); }
+
+  /* 状态栏：被点击触发的报错文案优先，不被本循环覆盖 */
+  if (sysStatus.innerText !== 'EXE 未响应' && sysStatus.innerText !== 'Error 404') {
+    sysStatus.innerText = scared ? '害怕 ⚠️' : '运行正常';
+    sysStatus.style.color = scared ? '#ffd166' : '#4caf50';
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* 点中真按钮：气泡惨叫 -> 网格抖动 -> 状态栏报错 -> 延时进入掉落动画 */
+function hitReal() {
+  if (finished) return;
+  finished = true;
+  bubble.innerText = '啊————'; bubble.classList.add('show');
+  tip.innerText = '它掉下去了……';
+  realBtn.style.transform = ''; realBtn.style.boxShadow = '';
+  realCell.classList.add('jolt');
+  sysStatus.innerText = 'Error 404'; sysStatus.style.color = '#e74c3c';
+  setTimeout(dropToBottom, 380);   // 等 jolt 动画播完再掉落
+}
+
+/* =====================================================================
+ * 核心模块 4：按钮掉落与"真按钮"解锁
+ * 克隆一份脱离文档流的 fixed 元素做位移（原元素隐藏占位，网格不塌陷），
+ * 靠 CSS transition 完成 1.5s 位移 + 720deg 旋转，落地后换文案并绑定跳转。
+ * ===================================================================== */
+function dropToBottom() {
+  realCell.classList.remove('jolt');
+  void realCell.offsetWidth;                    // 强制重排，重置动画状态
+  var rect = realBtn.getBoundingClientRect();
+
+  var clone = realBtn.cloneNode(true);
+  clone.id = 'fallenBtn'; clone.innerText = 'button';
+  clone.style.left = rect.left + 'px'; clone.style.top = rect.top + 'px';
+  clone.style.width = rect.width + 'px'; clone.style.height = rect.height + 'px';
+  clone.style.fontSize = '13px'; clone.style.transform = 'rotate(0deg)';
+  document.body.appendChild(clone);
+
+  realBtn.style.visibility = 'hidden'; bubble.classList.remove('show');
+  void clone.offsetWidth;                       // 先渲染起点再改终点，触发过渡
+  clone.style.left = rect.left + 'px';
+  clone.style.top = (window.innerHeight - rect.height - 50) + 'px';
+  clone.style.transform = 'rotate(720deg)';
+
+  setTimeout(function () {
+    clone.style.transition = 'none'; clone.style.transform = 'rotate(0deg)';
+    clone.classList.add('landed'); clone.innerText = 'true button';
+    tip.innerText = '按钮掉到底部了。';
+    sysStatus.innerText = '等待重启'; sysStatus.style.color = '#00bcd4';
+    clone.onclick = function () {
+      localStorage.setItem('page1_clear', 'true');   // 写入通关标记，解锁第二关
+      location.href = 'page2.html';
+    };
+  }, 2000);
+}
+</script>
+</body>
+</html>
