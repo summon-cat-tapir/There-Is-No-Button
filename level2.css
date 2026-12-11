@@ -1,0 +1,161 @@
+/* ========== 第二关：面板与螺丝 ========== */
+body { overflow: hidden; }
+
+#game-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+#tip {
+  font-size: 20px;
+  color: #aab2c5;
+  min-height: 28px;
+  text-align: center;
+  padding: 0 20px;
+}
+
+/* ========== 面板 ========== */
+#panel {
+  position: relative;
+  width: min(380px, 90vw);
+  height: 260px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #4a5160, #333947);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .5), inset 0 2px 4px rgba(255, 255, 255, .15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@keyframes panelFall {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(650px) rotate(18deg); opacity: 0; }
+}
+#panel.fall { animation: panelFall 1.2s ease-in forwards; }
+
+/* ========== 大红按钮 ========== */
+#bigBtn {
+  width: 150px;
+  height: 150px;
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff7a7a, #c0392b 70%);
+  color: #fff;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 10px 0 #7d2418, 0 16px 24px rgba(0, 0, 0, .45);
+  transition: transform .08s, box-shadow .08s;
+}
+#bigBtn:active {
+  transform: translateY(8px);
+  box-shadow: 0 2px 0 #7d2418, 0 6px 12px rgba(0, 0, 0, .4);
+}
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(-5px, 2px) rotate(-4deg); }
+  75% { transform: translate(5px, -2px) rotate(4deg); }
+}
+.shake { animation: shake .25s; }
+
+/* ========== 螺丝 ========== */
+.screw {
+  position: absolute;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  z-index: 2;
+  transition: transform .2s;
+}
+.screw:hover { transform: scale(1.25); }
+#screw1 { top: 12px; left: 12px; }
+#screw2 { bottom: 12px; left: 12px; }
+#screw3 { bottom: 12px; right: 12px; }
+#screw4 { top: 12px; right: 12px; z-index: 10; } /* 第4颗在最上层，关闭键消失后可点 */
+
+@keyframes screwDrop {
+  0% { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
+  30% { transform: translateY(12px) rotate(140deg) scale(1); opacity: 1; }
+  100% { transform: translateY(280px) rotate(560deg) scale(.8); opacity: 0; }
+}
+.screw.removed {
+  animation: screwDrop .7s ease-in forwards;
+  pointer-events: none;
+}
+
+/* ========== 右上角关闭键 ========== */
+#corner4 {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 84px;
+  height: 56px;
+  z-index: 11;
+}
+#closeX {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 12;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: #6b7280;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .35s ease, opacity .35s;
+}
+#corner4:hover #closeX {
+  transform: translateX(70px) rotate(90deg);
+  opacity: .35;
+}
+
+/* ========== 螺丝刀 ========== */
+#toolArea {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#screwdriver {
+  display: none;
+  font-size: 44px;
+  cursor: pointer;
+  user-select: none;
+}
+@keyframes toolDrop {
+  0% { transform: translateY(-140px) rotate(-40deg); opacity: 0; }
+  60% { transform: translateY(12px) rotate(12deg); opacity: 1; }
+  100% { transform: translateY(0) rotate(0); opacity: 1; }
+}
+#screwdriver.drop { display: block; animation: toolDrop .6s ease-in; }
+#screwdriver.carried {
+  position: fixed;
+  z-index: 999;
+  pointer-events: none;
+  transform: scale(1.2) rotate(-20deg);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5));
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-18deg); }
+  75% { transform: rotate(18deg); }
+}
+#screwdriver.wiggle { animation: wiggle .3s; }
+
+/* ========== 小屏 ========== */
+@media (max-width: 768px) {
+  #tip { font-size: 16px; }
+  #panel { height: min(260px, 62vw); }
+  #bigBtn { width: 120px; height: 120px; font-size: 18px; }
+  .screw { font-size: 24px; }
+}

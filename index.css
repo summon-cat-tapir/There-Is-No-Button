@@ -1,0 +1,103 @@
+/* ========== 主区域 ========== */
+main {
+  flex: 1;
+  padding: 40px 20px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+/* ========== 标题区 ========== */
+.hero { text-align: center; }
+.hero h1 {
+  font-size: 40px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+.hero h1 span { color: var(--accent); }
+.hero p { color: var(--muted); font-size: 16px; }
+
+/* ========== 关卡卡片 ========== */
+.levels {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.level-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 20px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.level-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .4);
+}
+.level-no { font-size: 12px; color: var(--dim); letter-spacing: 1px; }
+.level-card h2 { font-size: 20px; color: var(--text); }
+.level-card p { font-size: 13px; color: var(--muted); line-height: 1.6; flex: 1; }
+.level-badge {
+  align-self: flex-start;
+  padding: 3px 10px;
+  font-size: 12px;
+  border-radius: 999px;
+  background: #2a3040;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.level-badge.clear {
+  background: rgba(76, 175, 80, .15);
+  color: var(--ok);
+  border-color: rgba(76, 175, 80, .4);
+}
+.level-enter { margin-top: 6px; color: var(--accent); font-size: 14px; }
+
+/* ========== 玩法说明 ========== */
+.howto {
+  width: 100%;
+  max-width: 960px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+}
+.howto h2 { font-size: 18px; color: var(--text); margin-bottom: 14px; }
+.howto ul { padding-left: 20px; color: var(--muted); line-height: 1.9; font-size: 14px; }
+.danger-text { color: var(--danger); }
+
+/* ========== 操作区 ========== */
+.actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  display: inline-block;
+  padding: 10px 24px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #313a4d;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.btn:hover { background: #3c4761; border-color: var(--accent); }
+.btn-danger { border-color: rgba(231, 76, 60, .5); color: var(--danger); }
+.btn-danger:hover { border-color: var(--danger); }
+
+/* ========== 小屏 ========== */
+@media (max-width: 768px) {
+  main { padding: 24px 14px; gap: 28px; }
+  .hero h1 { font-size: 26px; }
+  .hero p { font-size: 14px; }
+  .levels { grid-template-columns: 1fr; }
+  .howto { padding: 18px; }
+}

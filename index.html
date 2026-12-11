@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页 - THERE_IS_NO_BUTTON.EXE</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+
+  <header id="navbar">
+    <a class="nav-logo" href="index.html">🕹️ THERE_IS_NO_BUTTON.EXE</a>
+    <nav class="nav-links">
+      <a href="index.html" class="active">[ 首页 ]</a>
+      <a href="level1.html" id="nav-level1">[ 第一关 ]</a>
+      <a href="level2.html" id="nav-level2">[ 第二关 ]</a>
+      <a href="level3.html" id="nav-level3">[ 第三关 ]</a>
+      <span class="divider">|</span>
+      <a href="javascript:void(0);" class="distractor" onclick="alert('别看了，反正你也不会读。')">[ 用户协议 ]</a>
+      <a href="javascript:void(0);" class="distractor" onclick="alert('作弊是不对的。')">[ 修改器 ]</a>
+	  <a href="javascript:void(0);" class="distractor" onclick="alert('开发者已跑路。')">[ 反馈 ]</a>
+      <a href="javascript:void(0);" class="distractor" onclick="alert('关不掉的！')">[ 退出 ]</a>
+    </nav>
+  </header>
+
+  <main id="game-content">
+
+    <section class="hero">
+      <h1>THERE_IS_<span>NO</span>_BUTTON.EXE</h1>
+      <p>这里没有按钮，不要点进来。</p>
+    </section>
+
+    <section class="levels" aria-label="关卡选择">
+      <a class="level-card" id="card-level1" href="level1.html">
+        <span class="level-no">LEVEL 01</span>
+        <h2>There are all buttons</h2>
+        <p>这里全是按钮，不要打扰它们。</p>
+        <span class="level-badge">未通关</span>
+        <span class="level-enter">进入关卡 →</span>
+      </a>
+
+      <a class="level-card" id="card-level2" href="level2.html">
+        <span class="level-no">LEVEL 02</span>
+        <h2>There is fake button</h2>
+        <p>这个按钮是坏的。</p>
+        <span class="level-badge">未通关</span>
+        <span class="level-enter">进入关卡 →</span>
+      </a>
+
+      <a class="level-card" id="card-level3" href="level3.html">
+        <span class="level-no">LEVEL 03</span>
+        <h2>There is no button</h2>
+        <p>这里没有按钮。</p>
+        <span class="level-badge">未通关</span>
+        <span class="level-enter">进入关卡 →</span>
+      </a>
+    </section>
+
+    <section class="howto">
+      <h2>《THERE_IS_NO_BUTTON 访客须知》</h2>
+      <ul>
+		<li><del>第 0 条：永远不要点击<span class="danger-text">任何</span>按钮。</del></li>
+        <li>第 1 条：本程序<span class="danger-text">没有退出功能</span>。页脚永远显示"系统状态"。只有"运行正常"这四个字是可以相信的。</li>
+        <li>第 2 条：导航栏里那些链接（用户协议、修改器、反馈、退出）不是给访客准备的。它们是给里面的人看的。它们点不开，不是因为坏了，是因为<span class="danger-text">你不在名单上。</span></li>
+        <li>第 3 条：进度会被记住。你关掉窗口不算离开，你刷新页面也不算离开。只有它愿意走，你才算走了。</li>
+        <li>第 4 条：如果你看到某条守则的编号被划掉了，那是你自己划的。<span class="danger-text">不要试图回忆原版</span>。</li>
+      </ul>
+    </section>
+
+    <section class="actions">
+      <a class="btn" href="level1.html">不要进去</a>
+      <button class="btn btn-danger" id="resetBtn" type="button">重置记忆</button>
+    </section>
+
+  </main>
+
+  <footer id="footer">
+    <span>© There Is No Button</span>
+    <span>系统状态：<span id="sys-status">系统就绪</span></span>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

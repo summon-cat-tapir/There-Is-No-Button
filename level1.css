@@ -1,0 +1,135 @@
+/* ========== 第一关：按钮网格 ========== */
+body { overflow: hidden; }
+
+#game-content {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+#title {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 22px;
+  color: var(--text);
+  pointer-events: none;
+  z-index: 50;
+}
+#tip {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  pointer-events: none;
+  z-index: 50;
+}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  grid-auto-rows: 60px;
+  gap: 10px;
+  padding: 64px 16px 42px;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* ========== 按钮 ========== */
+.cell { position: relative; display: flex; align-items: center; justify-content: center; }
+.btn {
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  color: #cfd6e6;
+  background: #313a4d;
+  border: 1px solid #46506a;
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: background .15s, color .15s;
+}
+.btn:hover { background: #3c4761; }
+.btn.fake-hit {
+  background: #c0392b !important;
+  border-color: #e74c3c !important;
+  color: #fff !important;
+  animation: fakeFlash .5s ease-out;
+}
+@keyframes fakeFlash {
+  0% { transform: scale(1); }
+  40% { transform: scale(.9); }
+  100% { transform: scale(1); }
+}
+
+/* ========== 气泡 ========== */
+.bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #22262f;
+  background: var(--accent);
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s;
+  z-index: 10;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--accent);
+}
+.bubble.show { opacity: 1; }
+
+/* ========== 抖动 ========== */
+@keyframes jolt {
+  0% { transform: translate(0, 0) scale(1); }
+  20% { transform: translate(0, -12px) scale(1.16); }
+  45% { transform: translate(0, 6px) scale(.94); }
+  70% { transform: translate(0, -4px) scale(1.05); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+.cell.jolt { animation: jolt .38s ease-out; }
+
+/* ========== 掉落克隆按钮 ========== */
+#fallenBtn {
+  position: fixed;
+  z-index: 200;
+  margin: 0;
+  white-space: nowrap;
+  transition: left 1.5s cubic-bezier(.25, .8, .35, 1.1),
+              top 1.5s cubic-bezier(.25, .8, .35, 1.1),
+              transform 1.5s ease;
+}
+@keyframes landPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 209, 102, .65), 0 10px 24px rgba(0, 0, 0, .45); }
+  50% { box-shadow: 0 0 0 16px rgba(255, 209, 102, 0), 0 10px 24px rgba(0, 0, 0, .45); }
+}
+#fallenBtn.landed { animation: landPulse 1.2s infinite; cursor: pointer; }
+
+/* ========== 小屏 ========== */
+@media (max-width: 768px) {
+  #title { font-size: 18px; }
+  #grid {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    grid-auto-rows: 52px;
+    gap: 8px;
+    padding: 54px 10px 38px;
+  }
+  .btn { font-size: 12px; }
+}

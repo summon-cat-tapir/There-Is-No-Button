@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第二关 - THERE_IS_NO_BUTTON.EXE</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/level2.css">
+</head>
+<body>
+
+  <header id="navbar">
+    <a class="nav-logo" href="index.html">🕹️ THERE_IS_NO_BUTTON.EXE</a>
+    <nav class="nav-links">
+      <a href="index.html">[ 首页 ]</a>
+      <a href="level1.html" id="nav-level1">[ 第一关 ]</a>
+      <a href="level2.html" class="active" id="nav-level2">[ 第二关 ]</a>
+      <a href="level3.html" id="nav-level3">[ 第三关 ]</a>
+      <span class="divider">|</span>
+      <a href="javascript:void(0);" class="distractor" onclick="alert('别看了，反正你也不会读。')">[ 用户协议 ]</a>
+      <a href="javascript:void(0);" class="distractor" onclick="alert('作弊是不对的。')">[ 修改器 ]</a>
+      <a href="javascript:void(0);" class="distractor" onclick="alert('开发者已跑路。')">[ 反馈 ]</a>
+      <a href="javascript:void(0);" class="distractor" onclick="alert('关不掉的！')">[ 退出 ]</a>
+    </nav>
+  </header>
+
+  <main id="game-content">
+    <h1 id="tip">这个按钮是假的，不要点。</h1>
+    <div id="panel">
+      <span class="screw" id="screw1">⛔</span>
+      <span class="screw" id="screw2">⛔</span>
+      <span class="screw" id="screw3">⛔</span>
+      <div id="corner4">
+        <span class="screw" id="screw4">⛔</span>
+        <button id="closeX" title="关闭">✕</button>
+      </div>
+      <button id="bigBtn"><span>Button</span></button>
+    </div>
+    <div id="toolArea"><span id="screwdriver">🪛</span></div>
+  </main>
+
+  <footer id="footer">
+    <span>© There Is No Button</span>
+    <span>系统状态：<span id="sys-status">待机中</span></span>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/level2.js"></script>
+</body>
+</html>
